@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Mobility Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+    background: #0b1220;
+    color: #fff;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #0f172a;
+    padding: 20px;
+    border-right: 1px solid #1e293b;
+}
+
+.sidebar h2 {
+    color: #60a5fa;
+    margin-bottom: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #cbd5e1;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: #1e293b;
+    color: white;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+/* SECTIONS */
+.page {
+    display: none;
+    animation: fade 0.4s ease-in-out;
+}
+
+.active {
+    display: block;
+}
+
+@keyframes fade {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+/* HEADER CARD */
+.headerCard {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: #111827;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #1f2937;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #3b82f6;
+}
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+    background: #1f2937;
+    color: white;
+}
+
+button {
+    padding: 10px 15px;
+    background: #2563eb;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+/* ROUTE CARD */
+.route {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 12px;
+}
+
+/* SMALL TEXT */
+.muted {
+    color: #94a3b8;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>TransitFlow+</h2>
+    <a onclick="show('home')">Dashboard</a>
+    <a onclick="show('planner')">Route Planner</a>
+    <a onclick="show('saved')">Saved Trips</a>
+    <a onclick="show('stats')">Live Stats</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <div class="headerCard">
+        <h1>Smart Mobility Dashboard</h1>
+        <p class="muted">AI-style transport simulation system</p>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>System Status</h3>
+            <p>🟢 Online</p>
+        </div>
+
+        <div class="card">
+            <h3>Active Users</h3>
+            <p id="users">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Routes Today</h3>
+            <p id="routes">--</p>
+        </div>
+    </div>
+</div>
+
+<!-- PLANNER -->
+<div id="planner" class="page">
+    <h2>Route Planner</h2>
+
+    <input id="from" placeholder="Enter starting point">
+    <input id="to" placeholder="Enter destination">
+
+    <select id="mode">
+        <option>Train</option>
+        <option>Bus</option>
+        <option>Walking</option>
+    </select>
+
+    <button onclick="generate()">Generate Route</button>
+
+    <div id="output"></div>
+</div>
+
+<!-- SAVED -->
+<div id="saved" class="page">
+    <h2>Saved Trips</h2>
+    <div id="savedList"></div>
+</div>
+
+<!-- STATS -->
+<div id="stats" class="page">
+    <h2>Live Analytics</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Avg Travel Time</h3>
+            <p id="time">--</p>
+        </div>
+
+        <div class="card">
+            <h3>System Load</h3>
+            <p id="load">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Efficiency</h3>
+            <p id="eff">--</p>
+        </div>
+    </div>
+
+    <button onclick="refresh()">Refresh Data</button>
+</div>
+
+</div>
+
+<script>
+
+// NAVIGATION
+function show(page){
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+
+    if(page === "saved") loadSaved();
+}
+
+// DASHBOARD DATA
+function refresh(){
+    document.getElementById("users").innerText = Math.floor(Math.random()*500);
+    document.getElementById("routes").innerText = Math.floor(Math.random()*200);
+    document.getElementById("time").innerText = Math.floor(Math.random()*60) + " min";
+    document.getElementById("load").innerText = Math.floor(Math.random()*100) + "%";
+    document.getElementById("eff").innerText = Math.floor(Math.random()*100) + "%";
+}
+
+refresh();
+
+// ROUTE GENERATION
+function generate(){
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+    let mode = document.getElementById("mode").value;
+
+    if(!from || !to){
+        alert("Please fill both fields");
+        return;
+    }
+
+    let time = Math.floor(Math.random()*40)+10;
+    let cost = (Math.random()*6+1).toFixed(2);
+
+    document.getElementById("output").innerHTML = `
+        <div class="route">
+            <h3>${mode} Route</h3>
+            <p>${from} → ${to}</p>
+            <p>Time: ${time} mins</p>
+            <p>Cost: £${cost}</p>
+            <button onclick="save('${from}','${to}','${mode}','${time}','${cost}')">Save Trip</button>
+        </div>
+    `;
+}
+
+// SAVE
+function save(f,t,m,time,cost){
+    let data = JSON.parse(localStorage.getItem("trips")) || [];
+    data.push({f,t,m,time,cost});
+    localStorage.setItem("trips", JSON.stringify(data));
+    alert("Trip saved!");
+}
+
+// LOAD SAVED
+function loadSaved(){
+    let data = JSON.parse(localStorage.getItem("trips")) || [];
+    let box = document.getElementById("savedList");
+
+    box.innerHTML = "";
+
+    data.forEach(d=>{
+        box.innerHTML += `
+        <div class="route">
+            <b>${d.f} → ${d.t}</b>
+            <p>${d.m}</p>
+            <p>${d.time} min | £${d.cost}</p>
+        </div>`;
+    });
+}
+
+</script>
+
+</body>
+</html>
